@@ -49,7 +49,7 @@ def download(url: str, dest: Path):
     temporary.replace(dest)
 
 
-def prepare_cache():
+def prepare_cache(*, compile_only=False):
     pins = json.loads((ROOT / "LinearMouse.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved").read_text())["pins"]
 
     def fetch(pin):
@@ -81,6 +81,9 @@ def prepare_cache():
     if not SPARKLE_FRAMEWORK.exists():
         # ditto preserves the framework's symlinks; zipfile.extractall does not.
         run(["ditto", "-xk", sparkle_zip, CACHE / "sparkle-sdk"])
+
+    if compile_only:
+        return None
 
     dmg = CACHE / "downloads" / f"LinearMouse-{VERSION}.dmg"
     download(f"https://github.com/linearmouse/linearmouse/releases/download/v{VERSION}/LinearMouse.dmg", dmg)
@@ -142,7 +145,7 @@ def build_module(name: str, source_dir: Path, *, dependencies=(), swift_version=
     return output
 
 
-def compile_all(official):
+def compile_all():
     MODULES.mkdir(parents=True, exist_ok=True)
     libs = []
     for name, directory in [
@@ -257,7 +260,7 @@ def assemble(official, executable, libs, app, *, preview):
     info.update({"CFBundleIdentifier": bundle_id, "CFBundleName": display_name, "CFBundleDisplayName": display_name,
                  "CFBundleExecutable": EXECUTABLE, "CFBundleShortVersionString": versions["MARKETING_VERSION"], "CFBundleVersion": versions["CURRENT_PROJECT_VERSION"],
                  "CFBundleDevelopmentRegion": "en", "CFBundlePackageType": "APPL", "CFBundleIconFile": "WheelEase",
-                 "LSMinimumSystemVersion": "12.0", "NSHumanReadableCopyright": "Based on LinearMouse. MIT License. Local development version.",
+                 "LSMinimumSystemVersion": "12.0", "NSHumanReadableCopyright": "Based on LinearMouse. MIT License.",
                  "SUEnableAutomaticChecks": False, "SUAllowsAutomaticUpdates": False})
     if preview:
         info["MouseEasySettingsPreview"] = True
@@ -276,6 +279,13 @@ def assemble(official, executable, libs, app, *, preview):
         "licenseFile": "LinearMouse-LICENSE.txt",
         "licenseSHA256": hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest(),
     }]
+    ddc_license = ROOT / "LinearMouse/ThirdPartyNotices/m1ddc.txt"
+    shutil.copy2(ddc_license, notices / "m1ddc-LICENSE.txt")
+    license_manifest.append({
+        "component": "m1ddc (Swift adaptation)", "source": "https://github.com/waydabber/m1ddc",
+        "revision": "13d3c78010cf0d6e04cbfd5875cf55c2eaa2d5c7", "licenseFile": "m1ddc-LICENSE.txt",
+        "licenseSHA256": hashlib.sha256(ddc_license.read_bytes()).hexdigest(),
+    })
     used_dependencies = {lib.name.removeprefix("lib").removesuffix(".dylib").lower() for lib in libs}
     used_dependencies.add("sparkle")
     for dep in DEPS.iterdir():
@@ -369,14 +379,26 @@ def package(official, executable, libs, *, preview=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare-only", action="store_true")
-    parser.add_argument("--preview", action="store_true", help="Build an isolated settings-only preview app")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--prepare-only", action="store_true")
+    mode.add_argument("--compile-only", action="store_true", help="Compile and link without assembling or packaging the app")
+    mode.add_argument("--check-config", type=Path, metavar="FILE",
+                      help="Validate settings with the standalone executable, without launching an app bundle")
+    mode.add_argument("--preview", action="store_true", help="Build an isolated settings-only preview app")
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
-    official = prepare_cache()
+    official = prepare_cache(compile_only=args.compile_only or args.check_config is not None)
     if args.prepare_only:
         return
-    executable, libs = compile_all(official)
+    executable, libs = compile_all()
+    if args.check_config is not None:
+        # Keep the executable outside any .app. Launching a temporary copy of
+        # the release bundle can leave a second entry in macOS's app registry.
+        env = dict(os.environ, DYLD_LIBRARY_PATH=str(MODULES), DYLD_FRAMEWORK_PATH=str(SPARKLE_FRAMEWORK.parent))
+        run([executable, "--validate-config", args.check_config.resolve(strict=True)], env=env, timeout=20)
+        return
+    if args.compile_only:
+        return
     package(official, executable, libs, preview=args.preview)
 
 

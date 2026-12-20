@@ -87,26 +87,46 @@ enum AccessibilityPermission {
         completion()
     }
 
-    /// Drag-to-authorize is a manual Settings flow. Request APIs would also leave
-    /// a separate system consent alert open alongside our floating guide.
+    /// This URL opens the appropriate pane even after the macOS 27.3 split.
+    /// Let the user choose the scope in Settings without a second consent prompt.
     static func openSettings() {
         NSWorkspace.shared
             .open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
 
-    struct Naming {
-        let macOSMajorVersion: Int
+    enum Naming {
+        case accessibility
+        case deviceControl
+        case protectionOverride
 
-        static var current: Self {
-            Self(macOSMajorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+        init(macOSMajorVersion major: Int, macOSMinorVersion minor: Int) {
+            if major > 27 || (major == 27 && minor >= 3) {
+                self = .protectionOverride
+            } else if major == 27 {
+                self = .deviceControl
+            } else {
+                self = .accessibility
+            }
         }
 
+        static var current: Self {
+            let version = ProcessInfo.processInfo.operatingSystemVersion
+            return Self(macOSMajorVersion: version.majorVersion, macOSMinorVersion: version.minorVersion)
+        }
+
+        var usesAppPicker: Bool { self == .protectionOverride }
+
         var settingsPaneKey: String {
-            macOSMajorVersion >= 27 ? "Device Control and Data Access" : "Accessibility"
+            switch self {
+            case .accessibility: return "Accessibility"
+            case .deviceControl: return "Device Control and Data Access"
+            case .protectionOverride: return "System & App Protection Override"
+            }
         }
 
         var formerNameKey: String? {
-            macOSMajorVersion >= 27 ? "Accessibility" : nil
+            // On 27.3+ Accessibility is a different, separately listed permission.
+            self == .deviceControl ? "Accessibility" : nil
         }
     }
 }

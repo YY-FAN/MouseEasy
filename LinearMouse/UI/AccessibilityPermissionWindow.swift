@@ -5,34 +5,31 @@ import SwiftUI
 
 class AccessibilityPermissionWindow: NSWindow {
     static let shared = AccessibilityPermissionWindow()
+    private let permissionNaming = AccessibilityPermission.Naming.current
     private var guideActive = false
     private var permissionTimer: Timer?
     private var checking = false
     private var authorizationID = 0
     private var authorizationProgress = AccessibilityPermission
         .AuthorizationProgress(accessibilityInitiallyTrusted: true)
-    private lazy var dragPanel: PermissionDragPanel = {
+    private var dragPanel: PermissionDragPanel?
+    private var follower: SettingsWindowFollower?
+
+    private func startDragGuidance() {
         let panel = PermissionDragPanel()
-        panel.onCancel = { [weak self] in
+        let returnToGuide: () -> Void = { [weak self] in
             self?.stopGuidance()
             self?.show()
         }
-        return panel
-    }()
-
-    private lazy var follower: SettingsWindowFollower = {
-        let follower = SettingsWindowFollower { [weak self] frame in self?.dragPanel.follow(frame) }
-        follower.onUnavailable = { [weak self] in
-            guard let self else {
-                return
-            }
-            dragPanel.orderOut(nil)
-            // Keep the entry point reachable when Settings is closed or hidden.
-            stopGuidance()
-            show()
-        }
-        return follower
-    }()
+        panel.onCancel = returnToGuide
+        panel.prepare(from: NSEvent.mouseLocation)
+        dragPanel = panel
+        let follower = SettingsWindowFollower { [weak panel] frame in panel?.follow(frame) }
+        follower.onUnavailable = returnToGuide
+        self.follower = follower
+        orderOut(nil)
+        follower.start()
+    }
 
     init() {
         super.init(
@@ -46,13 +43,18 @@ class AccessibilityPermissionWindow: NSWindow {
         title = LinearMouse.appName
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
-        level = .floating
+        // The picker guide must stay reachable without covering System Settings.
+        level = permissionNaming.usesAppPicker ? .normal : .floating
+        if permissionNaming.usesAppPicker { collectionBehavior.insert(.moveToActiveSpace) }
         render(eventTapFailed: false)
         center()
     }
 
     func show(eventTapFailed: Bool = false, activateIfVisible: Bool = false) {
         guard !guideActive else {
+            if permissionNaming.usesAppPicker && (activateIfVisible || !isVisible) {
+                bringToFront()
+            }
             return
         }
         render(eventTapFailed: eventTapFailed)
@@ -65,9 +67,7 @@ class AccessibilityPermissionWindow: NSWindow {
         if !guideActive {
             authorizationProgress = .init(accessibilityInitiallyTrusted: AccessibilityPermission.enabled)
             guideActive = true
-            dragPanel.prepare(from: NSEvent.mouseLocation)
-            orderOut(nil)
-            follower.start()
+            if !permissionNaming.usesAppPicker { startDragGuidance() }
             let timer = Timer(timeInterval: 1, repeats: true) { [weak self] _ in self?.checkPermission() }
             RunLoop.main.add(timer, forMode: .common)
             permissionTimer = timer
@@ -82,7 +82,9 @@ class AccessibilityPermissionWindow: NSWindow {
     }
 
     private func render(eventTapFailed: Bool) {
-        let view = NSHostingView(rootView: AccessibilityPermissionView(eventTapFailed: eventTapFailed))
+        let view = NSHostingView(rootView: AccessibilityPermissionView(
+            eventTapFailed: eventTapFailed, permissionNaming: permissionNaming
+        ))
         contentView = view
         setContentSize(view.fittingSize)
     }
@@ -99,7 +101,7 @@ class AccessibilityPermissionWindow: NSWindow {
             }
             checking = false
             guard authorizationID == expectedAuthorizationID, guideActive,
-                  authorizationProgress.shouldRestart(after: snapshot, isDragging: dragPanel.isDraggingApp)
+                  authorizationProgress.shouldRestart(after: snapshot, isDragging: dragPanel?.isDraggingApp == true)
             else {
                 return
             }
@@ -112,8 +114,10 @@ class AccessibilityPermissionWindow: NSWindow {
     private func stopGuidance() {
         authorizationID += 1
         guideActive = false
-        follower.stop()
-        dragPanel.orderOut(nil)
+        follower?.stop()
+        follower = nil
+        dragPanel?.orderOut(nil)
+        dragPanel = nil
         permissionTimer?.invalidate()
         permissionTimer = nil
     }

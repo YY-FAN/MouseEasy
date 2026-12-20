@@ -53,6 +53,12 @@ def inspect_payload(package, expanded):
             or metadata.findall("./relocate/*") or {p.name for p in payload.iterdir()} != {"MouseEasy.app"}
             or metadata.find("./scripts/postinstall") is None):
         raise ValueError("Expected a nonrelocatable, single-app installer for /Applications")
+    for name in ("postinstall", "register-installed.js"):
+        script = expanded / "Scripts" / name
+        if not script.is_file() or digest(script) != digest(ROOT / "Scripts/installer" / name):
+            raise ValueError(f"Missing or outdated installer script: {name}. Rebuild the package.")
+    if not os.access(expanded / "Scripts/postinstall", os.X_OK):
+        raise ValueError("Installer postinstall script is not executable")
     info = release_info(payload / "MouseEasy.app")
     if metadata.get("version") != info["CFBundleShortVersionString"] + "." + info["CFBundleVersion"]:
         raise ValueError("Installer and payload versions differ")
@@ -77,7 +83,7 @@ def build_installer(app, destination):
         os.replace(package, destination)
 
 
-def main(output_dir):
+def main(output_dir, *, release=False):
     package = BUILD / "MouseEasy.pkg"
     output_dir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output_dir, suffix=".noindex") as staging:
@@ -88,7 +94,8 @@ def main(output_dir):
         shutil.copyfile(package, staged)
         info = inspect_installer(staged)
         version = info["CFBundleShortVersionString"]
-        name = f"MouseEasy-{version}-build{info['CFBundleVersion']}.dmg"
+        suffix = "" if release else f"-build{info['CFBundleVersion']}"
+        name = f"MouseEasy-{version}{suffix}.dmg"
         image = directory / name
         run("hdiutil", "create", "-volname", f"MouseEasy {version}", "-srcfolder", source, "-format", "UDZO", image)
         run("hdiutil", "verify", image)
@@ -114,4 +121,6 @@ def main(output_dir):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=BUILD)
-    main(parser.parse_args().output_dir.resolve())
+    parser.add_argument("--release", action="store_true", help="Use the public DMG filename without the build suffix")
+    args = parser.parse_args()
+    main(args.output_dir.resolve(), release=args.release)

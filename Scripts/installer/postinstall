@@ -5,5 +5,16 @@
 uid=$(/usr/bin/stat -f %u /dev/console) || exit 0
 [ "$uid" -ge 500 ] || exit 0
 scripts_dir=$(/usr/bin/dirname "$0")
-/bin/launchctl asuser "$uid" /usr/bin/sudo -u "#$uid" /usr/bin/osascript -l JavaScript - < "$scripts_dir/register-installed.js" || /usr/bin/logger -t MouseEasy "Could not refresh user application registration"
+as_console_user() {
+    /bin/launchctl asuser "$uid" /usr/bin/sudo -u "#$uid" "$@"
+}
+if ! as_console_user /usr/bin/osascript -l JavaScript - < "$scripts_dir/register-installed.js"; then
+    # Restore the entry even if the script was interrupted after unregistering.
+    app=/Applications/MouseEasy.app
+    registrar=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+    if [ -x "$app/Contents/MacOS/MouseEasy" ] &&
+        [ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist")" = io.github.yyfan.MouseWorkbench.dev ]; then
+        as_console_user "$registrar" -f "$app" || /usr/bin/logger -t MouseEasy "Could not restore user application registration"
+    fi
+fi
 exit 0

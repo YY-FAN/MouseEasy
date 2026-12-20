@@ -34,6 +34,15 @@ struct AppLifecycleAdmission {
 
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
+    // Run the read-only audit before AppKit loads the storyboard or registers
+    // a transient app with Launch Services. Normal launches use AppKit's entry point.
+    static func main() {
+        if let result = LocalConfigurationAudit.runIfRequested(arguments: CommandLine.arguments) {
+            exit(result)
+        }
+        exit(NSApplicationMain(CommandLine.argc, CommandLine.unsafeArgv))
+    }
+
     private static let log = OSLog(subsystem: Bundle.main.bundleIdentifier!, category: "AppDelegate")
 
     private lazy var autoUpdateManager = AutoUpdateManager.shared
@@ -49,15 +58,12 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     /// It's a no-op below macOS 13 and after the first successful run. This call
     /// was lost in 5437d88 and is restored here (issue #1328).
     override init() {
-        if ProcessEnvironment.isRunningApp, !CommandLine.arguments.contains("--validate-config") {
+        if ProcessEnvironment.isRunningApp {
             LaunchAtLogin.migrateIfNeeded()
         }
     }
 
     func applicationWillFinishLaunching(_: Notification) {
-        if let result = LocalConfigurationAudit.runIfRequested(arguments: CommandLine.arguments) {
-            exit(result)
-        }
         if (ProcessEnvironment.isRunningApp || ProcessEnvironment.isSettingsPreview) && !Defaults[.showInDock] {
             NSApp.setActivationPolicy(.accessory)
         }
@@ -251,6 +257,7 @@ extension AppDelegate {
         case .running:
             activateRunningLifecycle()
         case .suspended:
+            DisplayControl.shared.stop()
             BatteryDeviceMonitor.shared.disable()
             GlobalEventTap.shared.stop()
             DeviceManager.shared.suspendForSleep()
@@ -273,6 +280,7 @@ extension AppDelegate {
     func start() {
         DeviceManager.shared.start()
         BatteryDeviceMonitor.shared.enable()
+        DisplayControl.shared.start()
         GlobalEventTap.shared.start()
     }
 
@@ -280,6 +288,7 @@ extension AppDelegate {
         logitechTeardownPolicy: DeviceManagerLogitechTeardownPolicy = .restore,
         completion: (() -> Void)? = nil
     ) {
+        DisplayControl.shared.stop()
         BatteryDeviceMonitor.shared.disable()
         GlobalEventTap.shared.stop()
         DeviceManager.shared.stop(

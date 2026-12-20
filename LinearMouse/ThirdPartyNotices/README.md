@@ -9,3 +9,4 @@ LinearMouse uses or adapts work from the following projects. See each notice for
 | [Mac Mouse Fix](https://github.com/noah-nuebling/mac-mouse-fix) | Inspiration for pointer speed (sensitivity) adjustment | [Notice](MacMouseFix.txt) |
 | [PermissionFlow](https://github.com/jaywcjlove/PermissionFlow) | Drag-to-authorize permission guide | [Notice](PermissionFlow.txt) |
 | [yabai](https://github.com/asmvik/yabai) | Focus follows mouse | [Notice](yabai.txt) |
+| [m1ddc](../../Modules/M1DDC/README.md) | Apple Silicon DDC/CI monitor controls | [Notice](m1ddc.txt) |

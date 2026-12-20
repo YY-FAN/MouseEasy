@@ -101,6 +101,8 @@ class StatusItem: NSObject, NSMenuDelegate {
     private var batteryItems = [NSMenuItem]()
     private var batterySeparatorItem: NSMenuItem?
     private var isMenuOpen = false
+    private var levelItems = [NSMenuItem]()
+    private var levelTargets = [DisplayLevel.Target]()
 
     override init() {
         super.init()
@@ -293,11 +295,11 @@ class StatusItem: NSObject, NSMenuDelegate {
 
         let header = makeSectionHeader(title: NSLocalizedString("Batteries", comment: ""))
         let separator = NSMenuItem.separator()
-        menu.insertItem(separator, at: 0)
+        menu.insertItem(separator, at: levelItems.count)
         for item in items.reversed() {
-            menu.insertItem(item, at: 0)
+            menu.insertItem(item, at: levelItems.count)
         }
-        menu.insertItem(header, at: 0)
+        menu.insertItem(header, at: levelItems.count)
 
         batteryItems = [header] + items
         batterySeparatorItem = separator
@@ -342,6 +344,12 @@ class StatusItem: NSObject, NSMenuDelegate {
 
     private func setup() {
         statusItem.menu = menu
+        DisplayControl.shared.$levels
+            .sink { [weak self] levels in
+                guard let self, self.isMenuOpen else { return }
+                self.updateControls(levels)
+            }
+            .store(in: &subscriptions)
 
         BatteryDeviceMonitor.shared
             .$devices
@@ -391,13 +399,38 @@ class StatusItem: NSObject, NSMenuDelegate {
         .tieToLifetime(of: self)
     }
 
+    private func updateControls(_ levels: [DisplayLevel]) {
+        let targets = levels.map(\.target)
+        if levelTargets == targets {
+            for (item, level) in zip(levelItems, levels) {
+                (item.view as? LevelMenuRow)?.update(level)
+            }
+            return
+        }
+        for item in levelItems { menu.removeItem(item) }
+        levelItems.removeAll()
+        levelTargets = targets
+        guard !levels.isEmpty else { return }
+        let width = LevelMenuRow.labelWidth(for: levels)
+        for level in levels {
+            let item = NSMenuItem()
+            item.view = LevelMenuRow(level, labelWidth: width)
+            levelItems.append(item)
+        }
+        levelItems.append(.separator())
+        for (index, item) in levelItems.enumerated() { menu.insertItem(item, at: index) }
+    }
+
     func menuWillOpen(_: NSMenu) {
         isMenuOpen = true
+        updateControls(DisplayControl.shared.levels)
+        DisplayControl.shared.refresh()
         rebuildMenuItems(includeBatteryItems: true)
     }
 
     func menuDidClose(_: NSMenu) {
         isMenuOpen = false
+        updateControls([])
         rebuildMenuItems(includeBatteryItems: false)
     }
 

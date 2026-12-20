@@ -26,7 +26,10 @@ struct AccessibilityPermissionView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
 
-            if permissionNaming.formerNameKey != nil, !eventTapFailed {
+            if permissionNaming.usesAppPicker, !eventTapFailed {
+                pickerInstructions
+                    .padding(.top, 16)
+            } else if permissionNaming.formerNameKey != nil, !eventTapFailed {
                 permissionFootnote
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
@@ -36,11 +39,15 @@ struct AccessibilityPermissionView: View {
             }
 
             primaryButton
-                .padding(.top, 24)
+                .padding(.top, permissionNaming.usesAppPicker ? 16 : 24)
             if !eventTapFailed {
                 VStack(spacing: 6) {
-                    Text("Find MouseEasy in System Settings and turn on its switch.")
-                    Text(verbatim: AccessibilityPermission.upgradeHint)
+                    if permissionNaming.usesAppPicker {
+                        Text("Already listed? Click ⓘ next to MouseEasy to review its access.")
+                    } else {
+                        Text("Find MouseEasy in System Settings and turn on its switch.")
+                        Text(verbatim: AccessibilityPermission.upgradeHint)
+                    }
                 }
                 .font(.system(size: 12))
                 .foregroundColor(.secondary)
@@ -56,6 +63,38 @@ struct AccessibilityPermissionView: View {
         .padding(.top, 40)
         .padding(.bottom, 28)
         .frame(width: 400)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var pickerInstructions: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            pickerStep(
+                "1", title: "Click + below the list and select MouseEasy.",
+                detail: "If MouseEasy isn’t under Recently Requested, click Choose App… and select it in Applications."
+            )
+            pickerStep(
+                "2", title: "Choose what MouseEasy can control.",
+                detail: "Choose Apps limits access to specific apps. Some global controls may not work. Override System Protections allows control of your entire Mac."
+            )
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(SettingsTheme.sectionHeader)
+        .cornerRadius(10)
+    }
+
+    private func pickerStep(_ number: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(verbatim: number)
+                .foregroundColor(SettingsControlColor.accent)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title)
+                Text(detail)
+                    .font(.system(size: 12))
+                    .foregroundColor(SettingsTheme.detailText)
+            }
+        }
+        .font(.system(size: 13, weight: .semibold))
         .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -107,7 +146,10 @@ struct AccessibilityPermissionView: View {
     }
 
     private var helpLink: some View {
-        HyperLink(URL(string: "https://go.linearmouse.app/accessibility-permission")!) {
+        let url = permissionNaming.usesAppPicker
+            ? "https://support.apple.com/en-us/149699"
+            : "https://go.linearmouse.app/accessibility-permission"
+        return HyperLink(URL(string: url)!) {
             Text("Get more help")
         }
     }

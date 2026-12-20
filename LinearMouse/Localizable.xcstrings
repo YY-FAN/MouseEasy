@@ -1,6 +1,182 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Brightness & volume" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亮度与音量"
+          }
+        }
+      }
+    },
+    "Enable keyboard controls and menu bar sliders" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用功能键和菜单栏滑块"
+          }
+        }
+      }
+    },
+    "Brightness keys" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亮度键控制"
+          }
+        }
+      }
+    },
+    "Display under pointer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鼠标所在屏幕"
+          }
+        }
+      }
+    },
+    "All displays together" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有屏幕同步"
+          }
+        }
+      }
+    },
+    "Volume follows the current audio output. Click its speaker icon to mute." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "音量跟随当前输出设备，点击菜单中的扬声器图标可静音。"
+          }
+        }
+      }
+    },
+    "Paused while MonitorControl is running. Quit it to resume automatically." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MonitorControl 正在运行。退出它后，MouseEasy 会自动接管亮度与音量。"
+          }
+        }
+      }
+    },
+    "A control did not respond. Open the menu to refresh." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设备未响应，请重新打开菜单刷新。"
+          }
+        }
+      }
+    },
+    "Keyboard control unavailable. Use the menu bar sliders." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "功能键暂不可用，请使用菜单栏滑块。"
+          }
+        }
+      }
+    },
+    "No adjustable display found. Check the connection and DDC/CI." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未找到可调节亮度的屏幕，请检查连接和显示器的 DDC/CI 开关。"
+          }
+        }
+      }
+    },
+    "Built-in display" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置显示器"
+          }
+        }
+      }
+    },
+    "Portrait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "竖屏"
+          }
+        }
+      }
+    },
+    "Landscape" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横屏"
+          }
+        }
+      }
+    },
+    "Mute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "静音"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已静音"
+          }
+        }
+      }
+    },
+    "Unmute" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消静音"
+          }
+        }
+      }
+    },
     "Open PayPal" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1405,6 +1581,108 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查找"
+          }
+        }
+      }
+    },
+    "System & App Protection Override" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System & App Protection Override"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与 App 保护覆盖"
+          }
+        }
+      }
+    },
+    "Click + below the list and select MouseEasy." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click + below the list and select MouseEasy."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点列表左下角的「＋」，选择 MouseEasy。"
+          }
+        }
+      }
+    },
+    "If MouseEasy isn’t under Recently Requested, click Choose App… and select it in Applications." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If MouseEasy isn’t under Recently Requested, click Choose App… and select it in Applications."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "若「最近请求」中没有 MouseEasy，点「选取 App…」，从「应用程序」中添加。"
+          }
+        }
+      }
+    },
+    "Choose what MouseEasy can control." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose what MouseEasy can control."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择控制范围，按系统提示确认。"
+          }
+        }
+      }
+    },
+    "Choose Apps limits access to specific apps. Some global controls may not work. Override System Protections allows control of your entire Mac." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Choose Apps” limits control to selected apps. “Override System Protections” grants control of your entire Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「选取 App」仅限指定应用，部分全局操作可能受限。\n「覆盖系统保护」允许控制整台 Mac。"
+          }
+        }
+      }
+    },
+    "Already listed? Click ⓘ next to MouseEasy to review its access." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already listed? Click ⓘ to review access."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已有 MouseEasy？点右侧的 ⓘ 查看授权范围。"
           }
         }
       }
@@ -42025,7 +42303,7 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "LinearMouse 需要%@权限来自定义滚动、指针移动和鼠标按键。"
+            "value" : "要自定义滚轮、指针和鼠标按键，\n请在「%@」中为 LinearMouse 授权。"
           }
         },
         "zh-Hant" : {

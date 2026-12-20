@@ -75,6 +75,8 @@ enum PointerLocationTriggerModifier: String, CaseIterable, Codable, Defaults.Ser
 }
 
 extension Defaults.Keys {
+    static let monitorControls = Key<Bool>("monitorControls", default: true)
+    static let linkDisplayBrightness = Key<Bool>("linkDisplayBrightness", default: false)
     static let showInMenuBar = Key<Bool>("showInMenuBar", default: true)
     static let menuBarVisibilityMode = Key<MenuBarVisibilityMode>("menuBarVisibilityMode", default: .always)
     static let menuBarVisibilityModeMigrationCompleted = Key<Bool>(

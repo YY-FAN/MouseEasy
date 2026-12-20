@@ -52,6 +52,8 @@ struct GeneralSettings: View {
                 }
             }
 
+            MonitorSettings()
+
             SettingsCard(title: NSLocalizedString("Configuration & diagnostics", comment: ""), symbol: "archivebox") {
                 ConfigurationSection()
                 ConfigurationSection(showsMaintenance: true)
@@ -177,5 +179,40 @@ struct GeneralSettings: View {
 
     private func batteryThresholdText(_ threshold: Int) -> Text {
         Text(String(format: NSLocalizedString("%@ or below", comment: ""), formattedPercent(threshold)))
+    }
+}
+
+private struct MonitorSettings: View {
+    @Default(.monitorControls) private var enabled
+    @Default(.linkDisplayBrightness) private var linked
+    @ObservedObject private var controls = DisplayControl.shared
+
+    var body: some View {
+        SettingsCard(title: NSLocalizedString("Brightness & volume", comment: ""), symbol: "sun.max") {
+            SettingsToggleRow(
+                title: NSLocalizedString("Enable keyboard controls and menu bar sliders", comment: ""),
+                isOn: $enabled, fillsRow: true
+            )
+            if enabled {
+                Divider()
+                HStack {
+                    Text("Brightness keys")
+                    Spacer(minLength: 10)
+                    Picker("Brightness keys", selection: $linked) {
+                        Text("Display under pointer").tag(false)
+                        Text("All displays together").tag(true)
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .frame(width: 185)
+                }
+                .frame(minHeight: 26)
+                Text(controls.notice ?? NSLocalizedString("Volume follows the current audio output. Click its speaker icon to mute.", comment: ""))
+                    .font(.callout)
+                    .foregroundColor(controls.notice == nil ? .secondary : .orange)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }
